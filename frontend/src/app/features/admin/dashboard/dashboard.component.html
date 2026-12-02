@@ -1,0 +1,504 @@
+<div class="dashboard" dir="rtl">
+
+  <header class="dashboard-header">
+    <div class="header-text">
+      <span class="dashboard-label">
+        ADAM HOME / OVERVIEW
+      </span>
+
+      <h1>لوحة التحكم<span>.</span></h1>
+
+      <p>نظرة شاملة على متجرك وإدارة جميع التفاصيل بسهولة.</p>
+    </div>
+
+    <div class="header-actions">
+
+      <button
+        type="button"
+        class="refresh-button"
+        (click)="loadStats()"
+        [disabled]="loading"
+        aria-label="تحديث الإحصائيات"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M20 11a8 8 0 1 0-2 6"/>
+          <path d="M20 4v7h-7"/>
+        </svg>
+      </button>
+
+      <a routerLink="/admin/products/new" class="primary-button">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+        إضافة منتج جديد
+      </a>
+
+    </div>
+  </header>
+
+  <!-- Welcome Banner -->
+
+  <section class="welcome-banner">
+
+    <div class="welcome-content">
+
+      <span class="welcome-label">
+        ✦ ADAM HOME STUDIO
+      </span>
+
+      <h2>
+        أهلًا بك في عالم
+        <br>
+        <em>آدم هوم.</em>
+      </h2>
+
+      <p>
+        كل التفاصيل التي تحتاجها لإدارة منتجاتك
+        وتنظيم أقسام متجرك في مكان واحد.
+      </p>
+
+      <a routerLink="/admin/products" class="banner-button">
+        إدارة المنتجات
+        <span>←</span>
+      </a>
+
+    </div>
+
+    <div class="welcome-visual">
+
+      <img
+        src="images/hero-home.png"
+        alt=""
+      />
+
+      <div class="visual-overlay"></div>
+
+      <div class="visual-brand">
+        <img src="images/logo.png" alt="آدم هوم">
+        <span>THE ART OF LIVING</span>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Loading -->
+
+  <div
+    *ngIf="loading"
+    class="dashboard-message"
+    role="status"
+  >
+    <span class="loading-spinner"></span>
+    جارٍ تحميل إحصائيات المتجر...
+  </div>
+
+  <!-- Error -->
+
+  <div
+    *ngIf="!loading && errorMessage"
+    class="dashboard-error"
+    role="alert"
+  >
+    <p>{{ errorMessage }}</p>
+
+    <button type="button" (click)="loadStats()">
+      إعادة المحاولة
+    </button>
+  </div>
+
+  <!-- Statistics -->
+
+  <ng-container *ngIf="!loading && !errorMessage">
+
+    <div class="section-heading overview-heading">
+
+      <div>
+        <span class="section-kicker">STORE OVERVIEW / 01</span>
+        <h2>نظرة عامة على المتجر</h2>
+        <p>إحصائيات منتجات وأقسام آدم هوم.</p>
+      </div>
+
+      <span class="live-status">
+        <i></i>
+        بيانات المتجر
+      </span>
+
+    </div>
+
+    <section class="stats-grid">
+
+      <!-- Active Products -->
+
+      <a
+        routerLink="/admin/products"
+        class="stat-card tone-green"
+      >
+
+        <div class="stat-top">
+
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+              <path d="m3 8 9 5 9-5M12 13v8"/>
+              <path d="m7.5 5.5 9 5"/>
+            </svg>
+          </div>
+
+          <span class="stat-link">↖</span>
+
+        </div>
+
+        <div class="stat-info">
+          <p>المنتجات النشطة</p>
+          <h3>{{ stats.activeProducts }}</h3>
+          <span>المنتجات المعروضة في المتجر</span>
+        </div>
+
+        <div class="stat-bottom"></div>
+
+      </a>
+
+      <!-- Categories -->
+
+      <a
+        routerLink="/admin/categories"
+        class="stat-card tone-sand"
+      >
+
+        <div class="stat-top">
+
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="2"/>
+              <rect x="14" y="3" width="7" height="7" rx="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="2"/>
+              <rect x="14" y="14" width="7" height="7" rx="2"/>
+            </svg>
+          </div>
+
+          <span class="stat-link">↖</span>
+
+        </div>
+
+        <div class="stat-info">
+          <p>التصنيفات النشطة</p>
+          <h3>{{ stats.activeCategories }}</h3>
+          <span>أقسام المتجر الحالية</span>
+        </div>
+
+        <div class="stat-bottom"></div>
+
+      </a>
+
+      <!-- Featured Products -->
+
+      <a
+        routerLink="/admin/products"
+        [queryParams]="{ filter: 'featured' }"
+        class="stat-card tone-purple"
+      >
+
+        <div class="stat-top">
+
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>
+            </svg>
+          </div>
+
+          <span class="stat-link">↖</span>
+
+        </div>
+
+        <div class="stat-info">
+          <p>المنتجات المميزة</p>
+          <h3>{{ stats.featuredProducts }}</h3>
+          <span>مختارات آدم هوم</span>
+        </div>
+
+        <div class="stat-bottom"></div>
+
+      </a>
+
+      <!-- Inactive Products -->
+
+      <a
+        routerLink="/admin/products"
+        [queryParams]="{ filter: 'inactive' }"
+        class="stat-card tone-clay"
+      >
+
+        <div class="stat-top">
+
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 3l18 18"/>
+              <path d="M10 5c7-1 12 7 12 7a18 18 0 0 1-3 4"/>
+              <path d="M6 6a18 18 0 0 0-4 6s4 7 10 7a10 10 0 0 0 5-1"/>
+            </svg>
+          </div>
+
+          <span class="stat-link">↖</span>
+
+        </div>
+
+        <div class="stat-info">
+          <p>المنتجات المخفية</p>
+          <h3>{{ stats.inactiveProducts }}</h3>
+          <span>المنتجات غير النشطة</span>
+        </div>
+
+        <div class="stat-bottom"></div>
+
+      </a>
+
+      <!-- Low Stock -->
+
+      <a
+        routerLink="/admin/products"
+        class="stat-card tone-amber"
+      >
+
+        <div class="stat-top">
+
+          <div class="stat-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 3 10 18H2z"/>
+              <path d="M12 9v5M12 17h.01"/>
+            </svg>
+          </div>
+
+          <span class="stat-link">↖</span>
+
+        </div>
+
+        <div class="stat-info">
+          <p>المخزون المنخفض</p>
+          <h3>{{ stats.lowStockProducts }}</h3>
+          <span>منتجات مخزونها 5 أو أقل</span>
+        </div>
+
+        <div class="stat-bottom"></div>
+
+      </a>
+
+      <!-- Visit Store -->
+
+      <a routerLink="/" class="visit-store-card">
+
+        <div class="visit-icon">
+          <svg viewBox="0 0 24 24">
+            <path d="M3 9l2-6h14l2 6"/>
+            <path d="M3 9v2a3 3 0 0 0 6 0V9"/>
+            <path d="M9 9v2a3 3 0 0 0 6 0V9"/>
+            <path d="M15 9v2a3 3 0 0 0 6 0V9"/>
+            <path d="M5 14v7h14v-7"/>
+            <path d="M10 21v-5h4v5"/>
+          </svg>
+        </div>
+
+        <div>
+          <small>YOUR STOREFRONT</small>
+          <h3>معاينة المتجر</h3>
+          <p>شاهد متجرك كما يظهر للعملاء.</p>
+        </div>
+
+        <span class="visit-arrow">زيارة المتجر ←</span>
+
+      </a>
+
+    </section>
+
+  </ng-container>
+
+  <!-- Analytics & Quick Actions -->
+
+  <section class="bottom-grid">
+
+    <!-- Product Analytics -->
+
+    <div
+      class="analytics-panel panel"
+      *ngIf="!loading && !errorMessage"
+    >
+
+      <div class="section-heading">
+        <span class="section-kicker">ANALYTICS / 02</span>
+        <h2>حالة المنتجات</h2>
+        <p>توزيع المنتجات النشطة والمخفية.</p>
+      </div>
+
+      <div class="chart-wrapper">
+
+        <div
+          class="donut-chart"
+          [style.background]="
+            (stats.activeProducts + stats.inactiveProducts) > 0
+              ? 'conic-gradient(#315448 0% ' +
+                (stats.activeProducts /
+                (stats.activeProducts + stats.inactiveProducts) * 100) +
+                '%, #e4d7c3 0% 100%)'
+              : '#ece9e1'
+          "
+        >
+
+          <div class="donut-center">
+
+            <span>إجمالي المنتجات</span>
+
+            <strong>
+              {{ stats.activeProducts + stats.inactiveProducts }}
+            </strong>
+
+            <small>TOTAL PRODUCTS</small>
+
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="chart-legend">
+
+        <div class="legend-row">
+
+          <span class="legend-label">
+            <i class="legend-dot active-dot"></i>
+            المنتجات النشطة
+          </span>
+
+          <strong>{{ stats.activeProducts }}</strong>
+
+        </div>
+
+        <div class="legend-row">
+
+          <span class="legend-label">
+            <i class="legend-dot inactive-dot"></i>
+            المنتجات المخفية
+          </span>
+
+          <strong>{{ stats.inactiveProducts }}</strong>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- Quick Actions -->
+
+    <div class="quick-actions panel">
+
+      <div class="section-heading">
+        <span class="section-kicker">MANAGEMENT / 03</span>
+        <h2>الوصول السريع</h2>
+        <p>جميع أدوات إدارة متجرك في مكان واحد.</p>
+      </div>
+
+      <div class="actions-grid">
+
+        <a
+          routerLink="/admin/products/new"
+          class="action-card action-primary"
+        >
+
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M12 5v14M5 12h14"/>
+            </svg>
+          </span>
+
+          <div>
+            <strong>إضافة منتج جديد</strong>
+            <p>وسّع مجموعة منتجات آدم هوم.</p>
+          </div>
+
+          <span class="action-arrow">←</span>
+
+        </a>
+
+        <a
+          routerLink="/admin/products"
+          class="action-card"
+        >
+
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+              <path d="m3 8 9 5 9-5M12 13v8"/>
+            </svg>
+          </span>
+
+          <div>
+            <strong>إدارة المنتجات</strong>
+            <p>عرض المنتجات وتعديل بياناتها وصورها.</p>
+          </div>
+
+          <span class="action-arrow">←</span>
+
+        </a>
+
+        <a
+          routerLink="/admin/categories"
+          class="action-card"
+        >
+
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v10H3z"/>
+            </svg>
+          </span>
+
+          <div>
+            <strong>إدارة التصنيفات</strong>
+            <p>إضافة الأقسام وتنظيمها بسهولة.</p>
+          </div>
+
+          <span class="action-arrow">←</span>
+
+        </a>
+
+        <a routerLink="/" class="action-card">
+
+          <span class="action-icon">
+            <svg viewBox="0 0 24 24">
+              <circle cx="12" cy="12" r="9"/>
+              <path d="M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/>
+            </svg>
+          </span>
+
+          <div>
+            <strong>الواجهة الرئيسية</strong>
+            <p>زيارة الموقع الإلكتروني للمتجر.</p>
+          </div>
+
+          <span class="action-arrow">←</span>
+
+        </a>
+
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- Footer -->
+
+  <footer class="dashboard-footer">
+
+    <div>
+      <img src="images/logo.png" alt="آدم هوم">
+
+      <span>
+        <strong>ADAM HOME</strong>
+        <small>ADMIN MANAGEMENT SYSTEM</small>
+      </span>
+    </div>
+
+    <p>جميع الحقوق محفوظة © آدم هوم</p>
+
+  </footer>
+
+</div>

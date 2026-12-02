@@ -1,0 +1,780 @@
+<div class="product-form-page" dir="rtl">
+
+  <!-- Page Header -->
+
+  <header class="page-header">
+
+    <div class="header-text">
+
+      <div class="breadcrumb">
+        <a routerLink="/admin/dashboard">لوحة التحكم</a>
+        <span>/</span>
+        <a routerLink="/admin/products">المنتجات</a>
+        <span>/</span>
+        <span>{{ isEditMode ? 'تعديل المنتج' : 'إضافة منتج' }}</span>
+      </div>
+
+      <span class="page-label">
+        ADAM HOME / PRODUCT EDITOR
+      </span>
+
+      <h1>
+        {{ isEditMode ? 'تعديل المنتج' : 'إضافة منتج جديد' }}
+        <em>.</em>
+      </h1>
+
+      <p>
+        {{
+          isEditMode
+            ? 'حدّث معلومات المنتج وصوره بكل سهولة.'
+            : 'أضيف تفاصيل منتجك الجديد إلى مجموعة آدم هوم.'
+        }}
+      </p>
+
+    </div>
+
+    <a routerLink="/admin/products" class="back-button">
+
+      <svg viewBox="0 0 24 24">
+        <path d="M5 12h14m-6-6 6 6-6 6"/>
+      </svg>
+
+      العودة للمنتجات
+
+    </a>
+
+  </header>
+
+  <!-- Alerts -->
+
+  <div
+    *ngIf="errorMessage"
+    class="alert error-alert"
+    role="alert"
+  >
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v6M12 17h.01"/>
+    </svg>
+
+    <div>
+      <strong>حدث خطأ</strong>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+  </div>
+
+  <div
+    *ngIf="successMessage"
+    class="alert success-alert"
+    role="status"
+  >
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m8 12 3 3 5-6"/>
+    </svg>
+
+    <div>
+      <strong>تمت العملية بنجاح</strong>
+      <p>{{ successMessage }}</p>
+    </div>
+
+  </div>
+
+  <!-- Loading -->
+
+  <div
+    *ngIf="loadingProduct"
+    class="loading-message"
+    role="status"
+  >
+    <span class="loader"></span>
+    جارٍ تحميل بيانات المنتج...
+  </div>
+
+  <!-- Product Form -->
+
+  <form
+    *ngIf="!loadingProduct"
+    [formGroup]="productForm"
+    (ngSubmit)="saveProduct()"
+    class="product-form"
+  >
+
+    <div class="form-layout">
+
+      <!-- Main Column -->
+
+      <div class="main-column">
+
+        <!-- Basic Information -->
+
+        <section class="form-section">
+
+          <div class="section-header">
+
+            <div class="section-icon">
+
+              <svg viewBox="0 0 24 24">
+                <rect x="5" y="4" width="14" height="17" rx="2"/>
+                <path d="M9 4V2h6v2M9 10h6M9 14h6M9 18h4"/>
+              </svg>
+
+            </div>
+
+            <div class="section-title">
+              <span class="section-kicker">01 / PRODUCT DETAILS</span>
+              <h2>معلومات المنتج</h2>
+              <p>المعلومات الأساسية التي ستظهر للعملاء.</p>
+            </div>
+
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Name -->
+
+            <div class="form-group full-width">
+
+              <label for="name">
+                اسم المنتج <span class="required">*</span>
+              </label>
+
+              <input
+                id="name"
+                type="text"
+                formControlName="name"
+                placeholder="مثال: طقم أكواب سيراميك"
+                maxlength="200"
+                [class.invalid-field]="
+                  productForm.controls['name'].touched &&
+                  productForm.controls['name'].invalid
+                "
+              />
+
+              <small
+                class="field-error"
+                *ngIf="
+                  productForm.controls['name'].touched &&
+                  productForm.controls['name'].invalid
+                "
+              >
+                أدخلي اسم المنتج، وبحد أقصى 200 حرف.
+              </small>
+
+              <small class="field-hint">
+               اختر اسمًا واضحًا وسهل البحث عنه.
+              </small>
+
+            </div>
+
+            <!-- Category -->
+
+            <div class="form-group">
+
+              <label for="category_id">التصنيف</label>
+
+              <div class="select-wrapper">
+
+                <select
+                  id="category_id"
+                  formControlName="category_id"
+                >
+
+                  <option [ngValue]="null"> اختر التصنيف
+                  </option>
+
+                  <option
+                    *ngFor="let category of categories"
+                    [ngValue]="category.id"
+                  >
+                    {{ category.name }}
+                  </option>
+
+                </select>
+
+                <svg viewBox="0 0 24 24">
+                  <path d="m6 9 6 6 6-6"/>
+                </svg>
+
+              </div>
+
+              <small
+                class="field-hint"
+                *ngIf="loadingCategories"
+              >
+                جارٍ تحميل التصنيفات...
+              </small>
+
+            </div>
+
+            <!-- Barcode -->
+
+            <div class="form-group">
+
+              <label for="barcode">
+                الباركود
+                <span class="optional">اختياري</span>
+              </label>
+
+              <div class="input-wrapper">
+
+                <svg viewBox="0 0 24 24">
+                  <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/>
+                </svg>
+
+                <input
+                  id="barcode"
+                  type="text"
+                  formControlName="barcode"
+                  placeholder="123456789"
+                  dir="ltr"
+                />
+
+              </div>
+
+            </div>
+
+            <!-- Description -->
+
+            <div class="form-group full-width">
+
+              <label for="description">
+                وصف المنتج
+                <span class="optional">اختياري</span>
+              </label>
+
+              <textarea
+                id="description"
+                rows="5"
+                formControlName="description"
+                placeholder="اكتب وصفًا للمنتج، ومميزاته، واستخداماته..."
+              ></textarea>
+
+              <small class="field-hint">
+                الوصف الجيد يساعد العملاء على اتخاذ قرار الشراء.
+              </small>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- Pricing -->
+
+        <section class="form-section">
+
+          <div class="section-header">
+
+            <div class="section-icon gold-icon">
+
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="9"/>
+                <path d="M15 8h-4a2 2 0 0 0 0 4h2a2 2 0 0 1 0 4H9M12 6v12"/>
+              </svg>
+
+            </div>
+
+            <div class="section-title">
+              <span class="section-kicker">02 / PRICING</span>
+              <h2>الأسعار والتخفيضات</h2>
+              <p>حدد سعر المنتج والسعر قبل التخفيض.</p>
+            </div>
+
+          </div>
+
+          <div class="form-grid">
+
+            <!-- Current Price -->
+
+            <div class="form-group">
+
+              <label for="price">
+                السعر الحالي
+                <span class="required">*</span>
+              </label>
+
+              <div class="price-input">
+
+                <input
+                  id="price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  formControlName="price"
+                  placeholder="0.00"
+                  [class.invalid-field]="
+                    productForm.controls['price'].touched &&
+                    productForm.controls['price'].invalid
+                  "
+                />
+
+                <span>د.أ</span>
+
+              </div>
+
+              <small
+                class="field-error"
+                *ngIf="
+                  productForm.controls['price'].touched &&
+                  productForm.controls['price'].invalid
+                "
+              >
+                أدخل سعرًا صحيحًا.
+              </small>
+
+            </div>
+
+            <!-- Old Price -->
+
+            <div class="form-group">
+
+              <label for="old_price">
+                السعر القديم
+                <span class="optional">اختياري</span>
+              </label>
+
+              <div class="price-input">
+
+                <input
+                  id="old_price"
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  formControlName="old_price"
+                  placeholder="0.00"
+                />
+
+                <span>د.أ</span>
+
+              </div>
+
+              <small class="field-hint">
+                يُستخدم عند تقديم تخفيض على المنتج.
+              </small>
+
+            </div>
+
+          </div>
+
+        </section>
+
+        <!-- Product Settings -->
+
+        <section class="form-section">
+
+          <div class="section-header">
+
+            <div class="section-icon gold-icon">
+
+              <svg viewBox="0 0 24 24">
+                <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>
+              </svg>
+
+            </div>
+
+            <div class="section-title">
+              <span class="section-kicker">03 / VISIBILITY</span>
+              <h2>إعدادات العرض</h2>
+              <p>تحكم بطريقة إبراز المنتج في المتجر.</p>
+            </div>
+
+          </div>
+
+          <label class="featured-option">
+
+            <div class="featured-icon">
+
+              <svg viewBox="0 0 24 24">
+                <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>
+              </svg>
+
+            </div>
+
+            <div class="featured-text">
+              <strong>منتج مميز</strong>
+              <p>عرض المنتج ضمن المنتجات المميزة في الصفحة الرئيسية.</p>
+            </div>
+
+            <span class="switch-control">
+
+              <input
+                type="checkbox"
+                formControlName="is_featured"
+              />
+
+              <span class="switch-slider"></span>
+
+            </span>
+
+          </label>
+
+        </section>
+
+      </div>
+
+      <!-- Side Column -->
+
+      <aside class="side-column">
+
+        <!-- Images -->
+
+        <section class="form-section images-section">
+
+          <div class="section-header">
+
+            <div class="section-icon">
+
+              <svg viewBox="0 0 24 24">
+                <rect x="3" y="3" width="18" height="18" rx="3"/>
+                <circle cx="8" cy="8" r="2"/>
+                <path d="m3 17 5-5 4 4 4-6 5 7"/>
+              </svg>
+
+            </div>
+
+            <div class="section-title">
+              <span class="section-kicker">04 / MEDIA</span>
+              <h2>صور المنتج</h2>
+              <p>أضف حتى 5 صور.</p>
+            </div>
+
+          </div>
+
+          <!-- Image Progress -->
+
+          <div class="image-progress">
+
+            <div class="image-progress-heading">
+
+              <span>الصور المضافة</span>
+
+              <strong>
+                {{ existingImages.length + selectedFiles.length }}
+                / 5
+              </strong>
+
+            </div>
+
+            <div
+              class="progress-track"
+              role="progressbar"
+              aria-label="عدد الصور المضافة"
+              aria-valuemin="0"
+              aria-valuemax="5"
+              [attr.aria-valuenow]="existingImages.length + selectedFiles.length"
+            >
+
+              <div
+                class="progress-fill"
+                [style.width.%]="
+                  (existingImages.length + selectedFiles.length) * 20
+                "
+              ></div>
+
+            </div>
+
+          </div>
+
+          <!-- Upload -->
+
+          <div
+            class="upload-box"
+            *ngIf="canAddMoreImages"
+          >
+
+            <input
+              id="productImages"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              multiple
+              (change)="onFilesSelected($event)"
+            />
+
+            <label
+              for="productImages"
+              class="upload-label"
+            >
+
+              <span class="upload-icon">
+
+                <svg viewBox="0 0 24 24">
+                  <path d="M7 18H6a4 4 0 0 1-1-7.9A7 7 0 0 1 18.5 9 4.5 4.5 0 0 1 18 18h-1"/>
+                  <path d="M12 21V11m-4 4 4-4 4 4"/>
+                </svg>
+
+              </span>
+
+              <strong>اختاري صور المنتج</strong>
+
+              <span>
+                اضغط هنا لاختيار الصور من جهازك.
+              </span>
+
+              <small>JPG · PNG · WEBP</small>
+
+              <span class="upload-button">
+                تصفح الملفات
+              </span>
+
+            </label>
+
+          </div>
+
+          <!-- Maximum Images -->
+
+          <div
+            class="image-limit"
+            *ngIf="!canAddMoreImages"
+          >
+            تم الوصول إلى الحد الأقصى للصور.
+          </div>
+
+          <!-- Existing Images -->
+
+          <div
+            class="gallery-group"
+            *ngIf="existingImages.length > 0"
+          >
+
+            <h3>الصور المحفوظة</h3>
+
+            <div class="images-grid">
+
+              <div
+                class="image-card"
+                *ngFor="let image of existingImages; let i = index"
+              >
+
+                <div class="image-frame">
+
+                  <img
+                    [src]="image.image_url"
+                    alt="صورة المنتج"
+                  />
+
+                  <span class="image-status">
+                    محفوظة
+                  </span>
+
+                  <span class="image-number">
+                    {{ i + 1 }}
+                  </span>
+
+                </div>
+
+                <button
+                  type="button"
+                  class="delete-image-button"
+                  [disabled]="deletingImageId !== null"
+                  (click)="deleteExistingImage(image)"
+                >
+
+                  <svg viewBox="0 0 24 24">
+                    <path d="M3 6h18M9 6V3h6v3"/>
+                    <path d="m5 6 1 15h12l1-15M10 10v7M14 10v7"/>
+                  </svg>
+
+                  {{
+                    deletingImageId === image.id
+                      ? 'جارٍ الحذف...'
+                      : 'حذف الصورة'
+                  }}
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- New Images -->
+
+          <div
+            class="gallery-group"
+            *ngIf="selectedFiles.length > 0"
+          >
+
+            <h3>الصور الجديدة</h3>
+
+            <div class="images-grid">
+
+              <div
+                class="image-card"
+                *ngFor="let preview of previewUrls; let i = index"
+              >
+
+                <div class="image-frame">
+
+                  <img
+                    [src]="preview"
+                    alt="معاينة الصورة الجديدة"
+                  />
+
+                  <span class="image-status new-status">
+                    جديدة
+                  </span>
+
+                  <span class="image-number">
+                    {{ existingImages.length + i + 1 }}
+                  </span>
+
+                </div>
+
+                <button
+                  type="button"
+                  class="delete-image-button"
+                  (click)="removeSelectedImage(i)"
+                >
+
+                  <svg viewBox="0 0 24 24">
+                    <path d="M6 6l12 12M18 6 6 18"/>
+                  </svg>
+
+                  إزالة الصورة
+
+                </button>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          <!-- Empty Images -->
+
+          <p
+            class="empty-images"
+            *ngIf="
+              existingImages.length === 0 &&
+              selectedFiles.length === 0
+            "
+          >
+            لم تتم إضافة أي صور حتى الآن.
+          </p>
+
+        </section>
+
+        <!-- Tips -->
+
+        <section class="tips-card">
+
+          <span class="tips-icon">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M9 18h6M10 22h4"/>
+              <path d="M8 15a7 7 0 1 1 8 0l-1 3H9z"/>
+            </svg>
+
+          </span>
+
+          <span class="tips-label">
+            ADAM HOME GUIDE
+          </span>
+
+          <h3>تفاصيل تصنع الفرق.</h3>
+
+          <p>لإظهار منتجاتك بأفضل صورة ممكنة:</p>
+
+          <div class="tip-item">
+            <span>✓</span>
+            استخدم صورًا واضحة وإضاءة جيدة.
+          </div>
+
+          <div class="tip-item">
+            <span>✓</span>
+            صوّر المنتج من زوايا مختلفة.
+          </div>
+
+          <div class="tip-item">
+            <span>✓</span>
+            اكتب وصفًا دقيقًا للمنتج.
+          </div>
+
+          <div class="tip-item">
+            <span>✓</span>
+            تأكد من السعر قبل الحفظ.
+          </div>
+
+        </section>
+
+      </aside>
+
+    </div>
+
+    <!-- Save Bar -->
+
+    <div class="form-actions">
+
+      <div class="save-information">
+
+        <span class="save-info-icon">
+
+          <svg viewBox="0 0 24 24">
+            <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+            <path d="m8 12 3 3 5-6"/>
+          </svg>
+
+        </span>
+
+        <div>
+          <strong>معلومات المنتج</strong>
+          <small>تأكد من البيانات قبل الحفظ.</small>
+        </div>
+
+      </div>
+
+      <div class="action-buttons">
+
+        <a
+          routerLink="/admin/products"
+          class="cancel-button"
+        >
+          إلغاء
+        </a>
+
+        <button
+          type="submit"
+          class="save-button"
+          [disabled]="saving"
+        >
+
+          <span
+            class="button-spinner"
+            *ngIf="saving"
+          ></span>
+
+          <svg
+            *ngIf="!saving"
+            viewBox="0 0 24 24"
+          >
+            <path d="m5 12 4 4L19 6"/>
+          </svg>
+
+          {{
+            saving
+              ? 'جارٍ الحفظ...'
+              : (isEditMode ? 'حفظ التعديلات' : 'إضافة المنتج')
+          }}
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </form>
+
+  <footer class="page-footer">
+    <img src="images/logo.png" alt="آدم هوم">
+    <div>
+      <strong>ADAM HOME</strong>
+      <small>PRODUCT MANAGEMENT SYSTEM</small>
+    </div>
+  </footer>
+
+</div>

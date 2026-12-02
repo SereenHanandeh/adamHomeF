@@ -1,0 +1,783 @@
+<div class="categories-page" dir="rtl">
+
+  <!-- Page Header -->
+
+  <header class="page-heading">
+
+    <div class="heading-text">
+
+      <span class="eyebrow">
+        ADAM HOME / CATEGORY MANAGEMENT
+      </span>
+
+      <h1>إدارة التصنيفات<em>.</em></h1>
+
+      <p>
+        نظّم أقسام المتجر وأديري مجموعات المنتجات بسهولة وأناقة.
+      </p>
+
+    </div>
+
+    <div class="heading-actions">
+
+      <button
+        type="button"
+        class="refresh-button"
+        aria-label="تحديث التصنيفات"
+        [disabled]="loading"
+        (click)="loadCategories()"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M20 11a8 8 0 1 0-2 6"/>
+          <path d="M20 4v7h-7"/>
+        </svg>
+      </button>
+
+      <button
+        class="primary-button"
+        type="button"
+        (click)="openAddForm()"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+
+        إضافة تصنيف جديد
+
+      </button>
+
+    </div>
+
+  </header>
+
+  <!-- Collection Banner -->
+
+  <section class="collection-banner">
+
+    <div class="banner-content">
+
+      <span class="banner-label">
+        ✦ ADAM HOME COLLECTION
+      </span>
+
+      <h2>لكل مجموعة حكاية.</h2>
+
+      <p>
+        تصنيفات منظمة تساعد عملاءك على اكتشاف
+        المنتجات والوصول إلى ما يبحثون عنه بسهولة.
+      </p>
+
+    </div>
+
+    <div class="summary-card" *ngIf="!loading">
+
+      <div class="summary-icon">
+
+        <svg viewBox="0 0 24 24">
+          <path d="m12 3 9 5-9 5-9-5z"/>
+          <path d="m3 12 9 5 9-5"/>
+          <path d="m3 16 9 5 9-5"/>
+        </svg>
+
+      </div>
+
+      <strong>{{ categories.length }}</strong>
+
+      <span>إجمالي التصنيفات</span>
+
+    </div>
+
+    <div class="banner-decoration"></div>
+
+  </section>
+
+  <!-- Success Message -->
+
+  <div
+    class="notice success"
+    *ngIf="successMessage"
+    role="status"
+  >
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="m8 12 3 3 5-6"/>
+    </svg>
+
+    <div>
+      <strong>تمت العملية بنجاح</strong>
+      <p>{{ successMessage }}</p>
+    </div>
+
+  </div>
+
+  <!-- Error Message -->
+
+  <div
+    class="notice error"
+    *ngIf="errorMessage && !showForm"
+    role="alert"
+  >
+
+    <svg viewBox="0 0 24 24">
+      <circle cx="12" cy="12" r="9"/>
+      <path d="M12 7v6M12 17h.01"/>
+    </svg>
+
+    <div>
+      <strong>حدث خطأ</strong>
+      <p>{{ errorMessage }}</p>
+    </div>
+
+    <button
+      type="button"
+      class="retry-button"
+      (click)="loadCategories()"
+    >
+      إعادة المحاولة
+    </button>
+
+  </div>
+
+  <!-- Section Heading -->
+
+  <div
+    class="collection-heading"
+    *ngIf="!loading && categories.length > 0"
+  >
+
+    <div>
+      <span class="section-kicker">
+        COLLECTIONS / 01
+      </span>
+
+      <h2>أقسام المتجر</h2>
+    </div>
+
+    <span class="results-count">
+      {{ categories.length }} تصنيف
+    </span>
+
+  </div>
+
+  <!-- Loading Skeleton -->
+
+  <div
+    class="categories-grid"
+    *ngIf="loading"
+    role="status"
+    aria-label="جارٍ تحميل التصنيفات"
+  >
+
+    <div
+      class="skeleton-card"
+      *ngFor="let item of [1, 2, 3, 4, 5, 6]"
+    >
+
+      <div class="skeleton-image shimmer"></div>
+
+      <div class="skeleton-content">
+
+        <div class="skeleton-line short shimmer"></div>
+        <div class="skeleton-line shimmer"></div>
+        <div class="skeleton-line medium shimmer"></div>
+        <div class="skeleton-button shimmer"></div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Empty State -->
+
+  <div
+    class="empty-state"
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      categories.length === 0
+    "
+  >
+
+    <div class="empty-icon">
+
+      <svg viewBox="0 0 24 24">
+        <path d="M3 7h7l2 2h9v11H3z"/>
+      </svg>
+
+    </div>
+
+    <span class="section-kicker">
+      ADAM HOME COLLECTION
+    </span>
+
+    <h2>لا توجد تصنيفات حتى الآن</h2>
+
+    <p>
+      ابدئي بإضافة أول تصنيف لتنظيم منتجات متجرك.
+    </p>
+
+    <button
+      type="button"
+      class="primary-button"
+      (click)="openAddForm()"
+    >
+      ＋ إضافة أول تصنيف
+    </button>
+
+  </div>
+
+  <!-- Category Cards -->
+
+  <section
+    class="categories-grid"
+    *ngIf="!loading && categories.length > 0"
+  >
+
+    <article
+      class="category-card"
+      *ngFor="let category of categories; trackBy: trackById"
+      [class.inactive-card]="!category.is_active"
+    >
+
+      <!-- Category Image -->
+
+      <div class="category-image">
+
+        <img
+          *ngIf="category.image_url"
+          [src]="category.image_url"
+          [alt]="category.name"
+          loading="lazy"
+        />
+
+        <div
+          class="image-placeholder"
+          *ngIf="!category.image_url"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8" cy="8" r="2"/>
+            <path d="m3 17 5-5 4 4 4-6 5 7"/>
+          </svg>
+
+          <small>لا توجد صورة</small>
+
+        </div>
+
+        <span
+          class="category-status"
+          [class.inactive]="!category.is_active"
+        >
+
+          <i></i>
+
+          {{ category.is_active ? 'نشط' : 'مخفي' }}
+
+        </span>
+
+        <span class="category-number">
+          #{{ category.id }}
+        </span>
+
+      </div>
+
+      <!-- Category Details -->
+
+      <div class="category-content">
+
+        <span class="category-label">
+          ADAM HOME COLLECTION
+        </span>
+
+        <h2 [title]="category.name">
+          {{ category.name }}
+        </h2>
+
+        <p class="category-description">
+          {{
+            category.description ||
+            'لا يوجد وصف لهذا التصنيف.'
+          }}
+        </p>
+
+        <!-- Category Statistics -->
+
+        <div class="category-stats">
+
+          <div class="stat-item">
+
+            <div class="stat-icon">
+
+              <svg viewBox="0 0 24 24">
+                <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+                <path d="m3 8 9 5 9-5M12 13v8"/>
+              </svg>
+
+            </div>
+
+            <div>
+              <small>المنتجات</small>
+              <strong>
+                {{ category.products_count || 0 }}
+              </strong>
+            </div>
+
+          </div>
+
+          <div class="stat-divider"></div>
+
+          <div class="stat-item">
+
+            <div class="stat-icon order-icon">
+
+              <svg viewBox="0 0 24 24">
+                <path d="M4 6h16M4 12h12M4 18h8"/>
+              </svg>
+
+            </div>
+
+            <div>
+              <small>ترتيب العرض</small>
+              <strong>{{ category.sort_order }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Actions -->
+
+        <div class="category-actions">
+
+          <button
+            type="button"
+            class="edit-button"
+            (click)="openEditForm(category)"
+          >
+
+            <svg viewBox="0 0 24 24">
+              <path d="m14 5 5 5"/>
+              <path d="m4 20 4-1 12-12-4-4L4 15z"/>
+            </svg>
+
+            تعديل
+
+          </button>
+
+          <button
+            *ngIf="category.is_active"
+            type="button"
+            class="delete-button"
+            [disabled]="deletingId === category.id"
+            (click)="deleteCategory(category)"
+          >
+
+            <svg viewBox="0 0 24 24">
+              <path d="M3 3l18 18"/>
+              <path d="M10 5c7-1 12 7 12 7a18 18 0 0 1-3 4"/>
+              <path d="M6 6a18 18 0 0 0-4 6s4 7 10 7a10 10 0 0 0 5-1"/>
+            </svg>
+
+            {{
+              deletingId === category.id
+                ? 'جارٍ الإخفاء...'
+                : 'إخفاء'
+            }}
+
+          </button>
+
+          <button
+            *ngIf="!category.is_active"
+            type="button"
+            class="restore-button"
+            (click)="openEditForm(category)"
+          >
+
+            <svg viewBox="0 0 24 24">
+              <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+              <circle cx="12" cy="12" r="3"/>
+            </svg>
+
+            إعدادات التفعيل
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- Add / Edit Modal -->
+
+  <div
+    class="modal-backdrop"
+    *ngIf="showForm"
+    (click)="!saving && closeForm()"
+  >
+
+    <section
+      class="category-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="category-form-title"
+      (click)="$event.stopPropagation()"
+    >
+
+      <!-- Modal Header -->
+
+      <header class="modal-heading">
+
+        <div class="modal-title-group">
+
+          <div class="modal-icon">
+
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="2"/>
+              <rect x="14" y="3" width="7" height="7" rx="2"/>
+              <rect x="3" y="14" width="7" height="7" rx="2"/>
+              <rect x="14" y="14" width="7" height="7" rx="2"/>
+            </svg>
+
+          </div>
+
+          <div>
+
+            <span class="modal-kicker">
+              CATEGORY EDITOR
+            </span>
+
+            <h2 id="category-form-title">
+              {{
+                editingId !== null
+                  ? 'تعديل التصنيف'
+                  : 'إضافة تصنيف جديد'
+              }}
+            </h2>
+
+            <p>أدخلي معلومات التصنيف وصورته.</p>
+
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          aria-label="إغلاق"
+          [disabled]="saving"
+          (click)="closeForm()"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <path d="M6 6l12 12M18 6 6 18"/>
+          </svg>
+
+        </button>
+
+      </header>
+
+      <!-- Category Form -->
+
+      <form
+        class="category-form"
+        (ngSubmit)="saveCategory()"
+      >
+
+        <div class="modal-body">
+
+          <!-- Basic Information -->
+
+          <div class="form-section-label">
+            <span>01</span>
+            المعلومات الأساسية
+          </div>
+
+          <div class="form-group">
+
+            <label for="category-name">
+              اسم التصنيف <em>*</em>
+            </label>
+
+            <input
+              id="category-name"
+              type="text"
+              name="name"
+              [(ngModel)]="form.name"
+              placeholder="مثال: أدوات المطبخ"
+              required
+              maxlength="100"
+            />
+
+          </div>
+
+          <div class="form-group">
+
+            <label for="category-description">
+              وصف التصنيف
+              <small>اختياري</small>
+            </label>
+
+            <textarea
+              id="category-description"
+              name="description"
+              [(ngModel)]="form.description"
+              rows="3"
+              placeholder="اكتب وصفًا مختصرًا للتصنيف..."
+            ></textarea>
+
+          </div>
+
+          <!-- Category Image -->
+
+          <div class="form-section-label">
+            <span>02</span>
+            صورة التصنيف
+          </div>
+
+          <div class="upload-box">
+
+            <input
+              id="category-image-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              (change)="onImageSelected($event)"
+            />
+
+            <label
+              for="category-image-file"
+              class="upload-label"
+            >
+
+              <div class="upload-icon">
+
+                <svg viewBox="0 0 24 24">
+                  <path d="M7 18H6a4 4 0 0 1-1-7.9A7 7 0 0 1 18.5 9 4.5 4.5 0 0 1 18 18h-1"/>
+                  <path d="M12 21V11m-4 4 4-4 4 4"/>
+                </svg>
+
+              </div>
+
+              <strong>اختر صورة من جهازك</strong>
+
+              <span>
+                اضغط هنا لتصفح الصور
+              </span>
+
+              <small>
+                JPG · PNG · WEBP — MAX 5 MB
+              </small>
+
+              <span class="upload-button">
+                اختيار صورة
+              </span>
+
+            </label>
+
+          </div>
+
+          <div class="image-divider">
+            <span></span>
+            أو استخدام رابط
+            <span></span>
+          </div>
+
+          <div class="form-group">
+
+            <label for="category-image">
+              رابط صورة التصنيف
+            </label>
+
+            <input
+              id="category-image"
+              type="url"
+              name="image_url"
+              [(ngModel)]="form.image_url"
+              (ngModelChange)="onImageUrlChanged()"
+              placeholder="https://example.com/image.jpg"
+              dir="ltr"
+            />
+
+          </div>
+
+          <!-- Single Image Preview -->
+
+          <div
+            class="image-preview"
+            *ngIf="imagePreviewUrl || form.image_url?.trim()"
+          >
+
+            <div class="preview-heading">
+
+              <span>معاينة الصورة</span>
+
+              <span class="preview-label">
+                PREVIEW
+              </span>
+
+            </div>
+
+            <div class="preview-frame">
+
+              <img
+                [src]="imagePreviewUrl || form.image_url"
+                alt="معاينة صورة التصنيف"
+              />
+
+            </div>
+
+          </div>
+
+          <!-- Display Settings -->
+
+          <div class="form-section-label">
+            <span>03</span>
+            إعدادات العرض
+          </div>
+
+          <div class="form-group">
+
+            <label for="category-order">
+              ترتيب العرض
+            </label>
+
+            <input
+              id="category-order"
+              type="number"
+              name="sort_order"
+              [(ngModel)]="form.sort_order"
+              min="0"
+              step="1"
+            />
+
+            <small class="field-hint">
+              حدد ترتيب ظهور التصنيف ضمن أقسام المتجر.
+            </small>
+
+          </div>
+
+          <!-- Active Switch -->
+
+          <label
+            class="active-option"
+            *ngIf="editingId !== null"
+          >
+
+            <div class="active-icon">
+
+              <svg viewBox="0 0 24 24">
+                <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+
+            </div>
+
+            <div class="active-text">
+
+              <strong>تفعيل التصنيف</strong>
+
+              <small>
+                إظهار التصنيف ضمن أقسام المتجر.
+              </small>
+
+            </div>
+
+            <span class="switch-control">
+
+              <input
+                type="checkbox"
+                name="is_active"
+                [(ngModel)]="form.is_active"
+              />
+
+              <span class="switch-slider"></span>
+
+            </span>
+
+          </label>
+
+          <!-- Form Error -->
+
+          <div
+            class="notice error modal-error"
+            *ngIf="errorMessage"
+            role="alert"
+          >
+            {{ errorMessage }}
+          </div>
+
+        </div>
+
+        <!-- Modal Footer -->
+
+        <footer class="modal-actions">
+
+          <button
+            type="button"
+            class="cancel-button"
+            [disabled]="saving"
+            (click)="closeForm()"
+          >
+            إلغاء
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button save-button"
+            [disabled]="saving || !form.name.trim()"
+          >
+
+            <span
+              class="button-spinner"
+              *ngIf="saving"
+            ></span>
+
+            <svg
+              *ngIf="!saving"
+              viewBox="0 0 24 24"
+            >
+              <path d="m5 12 4 4L19 6"/>
+            </svg>
+
+            {{
+              saving
+                ? 'جارٍ الحفظ...'
+                : editingId !== null
+                  ? 'حفظ التعديلات'
+                  : 'إضافة التصنيف'
+            }}
+
+          </button>
+
+        </footer>
+
+      </form>
+
+    </section>
+
+  </div>
+
+  <!-- Page Footer -->
+
+  <footer class="page-footer">
+
+    <img
+      src="images/logo.png"
+      alt="آدم هوم"
+    />
+
+    <div>
+      <strong>ADAM HOME</strong>
+      <small>CATEGORY MANAGEMENT SYSTEM</small>
+    </div>
+
+    <span>تفاصيل صغيرة تصنع الفرق.</span>
+
+  </footer>
+
+</div>

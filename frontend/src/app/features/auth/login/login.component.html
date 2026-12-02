@@ -1,0 +1,301 @@
+<div class="login-page" dir="rtl">
+
+  <!-- قسم تسجيل الدخول -->
+  <div class="login-side">
+
+    <a routerLink="/" class="back-link">
+      <span>→</span>
+      العودة إلى المتجر
+    </a>
+
+    <div class="login-card">
+
+      <!-- اللوقو -->
+      <a routerLink="/" class="brand">
+        <img
+          src="images/logo.png"
+          alt="آدم هوم"
+          class="brand-logo"
+        />
+
+        <strong>آدم هوم</strong>
+        <small>ADAM HOME</small>
+      </a>
+
+      <div class="login-heading">
+
+        <span class="eyebrow">
+          ADMIN PORTAL
+        </span>
+
+        <h1>أهلًا بعودتك<span>.</span></h1>
+
+        <p>
+          سجّل الدخول للوصول إلى لوحة الإدارة
+          والتحكم بمتجرك بكل سهولة.
+        </p>
+
+      </div>
+
+      <form
+        (ngSubmit)="submitLogin()"
+        #loginForm="ngForm"
+      >
+
+        <!-- البريد الإلكتروني -->
+
+        <div class="form-group">
+
+          <label for="email">
+            البريد الإلكتروني
+          </label>
+
+          <div class="input-wrapper">
+
+            <svg
+              class="input-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <rect x="3" y="5" width="18" height="14" rx="3"/>
+              <path d="m3 7 9 6 9-6"/>
+            </svg>
+
+            <input
+              id="email"
+              type="email"
+              name="email"
+              [(ngModel)]="email"
+              required
+              email
+              autocomplete="username"
+              placeholder="admin@example.com"
+              dir="ltr"
+            />
+
+          </div>
+
+        </div>
+
+        <!-- كلمة المرور -->
+
+        <div class="form-group">
+
+          <label for="password">
+            كلمة المرور
+          </label>
+
+          <div class="input-wrapper password-wrapper">
+
+            <svg
+              class="input-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              aria-hidden="true"
+            >
+              <rect x="5" y="10" width="14" height="11" rx="3"/>
+              <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+              <path d="M12 14v3"/>
+            </svg>
+
+            <input
+              id="password"
+              [type]="showPassword ? 'text' : 'password'"
+              name="password"
+              [(ngModel)]="password"
+              required
+              autocomplete="current-password"
+              placeholder="أدخل كلمة المرور"
+            />
+
+            <button
+              type="button"
+              class="show-password"
+              [attr.aria-label]="showPassword
+                ? 'إخفاء كلمة المرور'
+                : 'إظهار كلمة المرور'"
+              [attr.aria-pressed]="showPassword"
+              (click)="showPassword = !showPassword"
+            >
+
+              <svg
+                *ngIf="!showPassword"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/>
+                <circle cx="12" cy="12" r="3"/>
+              </svg>
+
+              <svg
+                *ngIf="showPassword"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="1.6"
+                aria-hidden="true"
+              >
+                <path d="M3 3l18 18"/>
+                <path d="M10 5c7-1 12 7 12 7a18 18 0 0 1-3 4"/>
+                <path d="M6 6a18 18 0 0 0-4 6s4 7 10 7a10 10 0 0 0 5-1"/>
+              </svg>
+
+            </button>
+
+          </div>
+
+        </div>
+
+        <!-- رسالة الخطأ -->
+
+        <div
+          *ngIf="errorMessage"
+          class="error-message"
+          role="alert"
+        >
+
+          <span class="error-icon">!</span>
+
+          <span>{{ errorMessage }}</span>
+
+        </div>
+
+        <!-- زر تسجيل الدخول -->
+
+        <button
+          type="submit"
+          class="login-button"
+          [disabled]="loading || loginForm.invalid"
+        >
+
+          <span
+            class="spinner"
+            *ngIf="loading"
+          ></span>
+
+          <span>
+            {{
+              loading
+                ? 'جارٍ تسجيل الدخول...'
+                : 'تسجيل الدخول'
+            }}
+          </span>
+
+          <span
+            class="button-arrow"
+            *ngIf="!loading"
+          >
+            ←
+          </span>
+
+        </button>
+
+      </form>
+
+      <!-- ملاحظة الإدارة -->
+
+      <div class="security-note">
+
+        <svg
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M12 3l8 3v6c0 5-8 9-8 9s-8-4-8-9V6z"/>
+          <path d="m8 12 3 3 5-6"/>
+        </svg>
+
+        <span>
+          هذه الصفحة مخصصة لإدارة المتجر فقط
+        </span>
+
+      </div>
+
+    </div>
+
+    <div class="login-footer">
+      © آدم هوم — جميع الحقوق محفوظة
+    </div>
+
+  </div>
+
+
+  <!-- القسم الجمالي -->
+
+  <aside class="visual-side">
+
+    <img
+      class="visual-image"
+      src="images/login.jpg"
+      alt=""
+    />
+
+    <div class="visual-overlay"></div>
+
+    <div class="visual-top">
+
+      <span class="visual-brand">
+        ADAM HOME
+      </span>
+
+      <span class="visual-star">✦</span>
+
+    </div>
+
+    <div class="visual-content">
+
+      <span class="visual-eyebrow">
+        THE ART OF EVERYDAY LIVING
+      </span>
+
+      <div class="gold-line"></div>
+
+      <h2>
+        التفاصيل الصغيرة
+        <br>
+        <em>تصنع الفرق.</em>
+      </h2>
+
+      <p>
+        مساحة واحدة لإدارة منتجاتك وأقسامك
+        وصناعة تجربة تسوق أجمل لعملائك.
+      </p>
+
+      <div class="visual-features">
+
+        <div>
+          <span>01</span>
+          إدارة المنتجات
+        </div>
+
+        <div>
+          <span>02</span>
+          تنظيم الأقسام
+        </div>
+
+        <div>
+          <span>03</span>
+          متابعة المتجر
+        </div>
+
+      </div>
+
+    </div>
+
+    <div class="visual-footer">
+      DESIGNED FOR BETTER LIVING
+    </div>
+
+  </aside>
+
+</div>

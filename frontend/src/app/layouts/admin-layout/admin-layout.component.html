@@ -1,0 +1,281 @@
+<div class="admin-layout" dir="rtl">
+
+  <!-- Mobile Overlay -->
+
+  <div
+    class="sidebar-overlay"
+    [class.visible]="sidebarOpen"
+    (click)="sidebarOpen = false"
+  ></div>
+
+  <!-- Sidebar -->
+
+  <aside
+    class="admin-sidebar"
+    [class.open]="sidebarOpen"
+  >
+
+    <!-- Brand -->
+
+    <a
+      routerLink="/admin/dashboard"
+      class="sidebar-brand"
+      (click)="sidebarOpen = false"
+    >
+
+      <img
+        src="images/logo.png"
+        alt="آدم هوم"
+        class="sidebar-logo"
+      />
+
+      <div>
+        <strong>آدم هوم</strong>
+        <small>ADAM HOME</small>
+      </div>
+
+    </a>
+
+    <div class="admin-edition">
+      <span></span>
+      ADMIN STUDIO
+      <span></span>
+    </div>
+
+    <!-- Navigation -->
+
+    <nav class="sidebar-nav">
+
+      <span class="nav-label">القائمة الرئيسية</span>
+
+      <!-- Dashboard -->
+
+      <a
+        routerLink="/admin/dashboard"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        (click)="sidebarOpen = false"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="9" rx="2"/>
+          <rect x="14" y="3" width="7" height="5" rx="2"/>
+          <rect x="3" y="16" width="7" height="5" rx="2"/>
+          <rect x="14" y="12" width="7" height="9" rx="2"/>
+        </svg>
+
+        <span>لوحة التحكم</span>
+
+      </a>
+
+      <span class="nav-label">إدارة المتجر</span>
+
+      <!-- Products -->
+
+      <a
+        routerLink="/admin/products"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: true }"
+        class="nav-item"
+        (click)="sidebarOpen = false"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+          <path d="m3 8 9 5 9-5M12 13v8"/>
+          <path d="m7.5 5.5 9 5"/>
+        </svg>
+
+        <span>المنتجات</span>
+
+      </a>
+
+      <!-- Add Product -->
+
+      <a
+        routerLink="/admin/products/new"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="sidebarOpen = false"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M12 8v8M8 12h8"/>
+        </svg>
+
+        <span>إضافة منتج جديد</span>
+
+      </a>
+
+      <!-- Categories -->
+
+      <a
+        routerLink="/admin/categories"
+        routerLinkActive="active"
+        class="nav-item"
+        (click)="sidebarOpen = false"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+
+        <span>التصنيفات</span>
+
+      </a>
+
+      <div class="sidebar-divider"></div>
+
+      <span class="nav-label">الموقع الإلكتروني</span>
+
+      <!-- Store -->
+
+      <a
+        routerLink="/"
+        class="nav-item"
+        (click)="sidebarOpen = false"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M3 12h18"/>
+          <path d="M12 3c5 5 5 13 0 18"/>
+          <path d="M12 3c-5 5-5 13 0 18"/>
+        </svg>
+
+        <span>زيارة المتجر</span>
+
+        <span class="external-arrow">↗</span>
+
+      </a>
+
+    </nav>
+
+    <!-- Sidebar Bottom -->
+
+    <div class="sidebar-bottom">
+
+      <div class="sidebar-note">
+
+        <span class="note-star">✦</span>
+
+        <strong>ADAM HOME</strong>
+
+        <p>تفاصيل صغيرة تصنع الفرق.</p>
+
+        <small>MANAGEMENT SYSTEM</small>
+
+      </div>
+
+      <button
+        type="button"
+        class="logout-button"
+        (click)="logout()"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M10 17l5-5-5-5"/>
+          <path d="M15 12H3"/>
+          <path d="M12 3h7a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-7"/>
+        </svg>
+
+        تسجيل الخروج
+
+      </button>
+
+      <small class="sidebar-copyright">
+        © ADAM HOME
+      </small>
+
+    </div>
+
+  </aside>
+
+  <!-- Main Workspace -->
+
+  <div class="admin-workspace">
+
+    <!-- Topbar -->
+
+    <header class="admin-topbar">
+
+      <div class="topbar-start">
+
+        <button
+          type="button"
+          class="menu-button"
+          aria-label="فتح القائمة"
+          [attr.aria-expanded]="sidebarOpen"
+          (click)="sidebarOpen = !sidebarOpen"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <path d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+
+        </button>
+
+        <div class="topbar-title">
+
+          <strong>مساحة الإدارة</strong>
+
+          <span>ADAM HOME WORKSPACE</span>
+
+        </div>
+
+      </div>
+
+      <div class="topbar-end">
+
+        <a
+          routerLink="/"
+          class="store-preview"
+          aria-label="معاينة المتجر"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <path d="M3 12s3.5-7 9-7 9 7 9 7-3.5 7-9 7-9-7-9-7z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+
+          <span>معاينة المتجر</span>
+
+        </a>
+
+        <div class="topbar-divider"></div>
+
+        <!-- Admin Profile -->
+
+    <div class="admin-profile">
+
+  <div class="profile-avatar">
+    {{ adminInitial }}
+  </div>
+
+  <div class="profile-info">
+    <strong>{{ adminName }}</strong>
+    <small>{{ adminEmail || 'Administrator' }}</small>
+  </div>
+
+</div>
+
+      </div>
+
+    </header>
+
+    <!-- Page Content -->
+
+    <main class="admin-content">
+
+      <router-outlet></router-outlet>
+
+    </main>
+
+  </div>
+
+</div>

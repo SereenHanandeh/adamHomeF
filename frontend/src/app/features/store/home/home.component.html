@@ -1,0 +1,453 @@
+<div class="store" dir="rtl">
+  <div class="announce">ADAM HOME <span>✦</span> تفاصيل صغيرة تصنع الفرق</div>
+  <header class="topbar">
+    <a class="brand" routerLink="/">
+      <img class="brand-logo" src="images/logo.png" alt="Adam Home Logo" />
+
+      <span class="brand-text">
+        <strong>آدم هوم</strong>
+      </span>
+    </a>
+    <nav>
+      <a href="#home">الرئيسية</a><a href="#categories">الأقسام</a
+      ><a href="#products">المنتجات</a>
+    </nav>
+    <div class="search">
+      <input
+        type="search"
+        placeholder="عن ماذا تبحثين؟"
+        aria-label="البحث"
+        [value]="searchTerm"
+        (input)="onSearch($event)"
+      /><svg
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.7"
+      >
+        <circle cx="10" cy="10" r="6" />
+        <path d="m15 15 5 5" />
+      </svg>
+    </div>
+    <a class="admin-link" routerLink="/admin/login">دخول الإدارة ↗</a>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="hero-content">
+        <span class="eyebrow"> THE ART OF EVERYDAY LIVING </span>
+
+        <h1>
+          لمنزلك حكاية<br />
+          <em>أجمل كل يوم.</em>
+        </h1>
+
+        <p>
+          اكتشفي تفاصيل تضيف لمسة من الجمال إلى يومك، من مستلزمات المنزل والمطبخ
+          إلى الهدايا والقرطاسية.
+        </p>
+
+        <a
+          class="primary-button"
+          href="#products"
+          (click)="selectCategory(null)"
+        >
+          اكتشفي المجموعة
+          <span>←</span>
+        </a>
+
+        <div class="hero-note">
+          اختيارات بعناية
+          <span>·</span>
+          تفاصيل تستحقها حياتك
+        </div>
+      </div>
+
+      <div class="hero-visual">
+        <img
+          class="hero-main-image"
+          src="images/hero-home.png"
+          alt="آدم هوم - تفاصيل منزلية أنيقة"
+          loading="eager"
+          fetchpriority="high"
+        />
+
+        <div class="hero-overlay"></div>
+
+        <div class="hero-label">
+          ADAM HOME
+          <small>THE ART OF LIVING</small>
+        </div>
+      </div>
+    </section>
+    <section class="features">
+      <div><b>01</b><span>اختيارات متنوعة</span></div>
+      <div><b>02</b><span>تفاصيل عملية</span></div>
+      <div><b>03</b><span>هدايا لكل مناسبة</span></div>
+    </section>
+    <section class="categories-section" id="categories">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">EXPLORE / 01</span>
+          <h2>تسوّقي حسب القسم</h2>
+          <p>لكل زاوية في منزلك، اختيار مختلف.</p>
+        </div>
+      </div>
+      <div class="categories">
+        <button
+          type="button"
+          class="category-card all-category"
+          [class.selected]="selectedCategoryId === null"
+          [attr.aria-pressed]="selectedCategoryId === null"
+          (click)="selectCategory(null, true)"
+        >
+          <span class="category-image"
+            ><svg
+              viewBox="0 0 48 48"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+            >
+              <rect x="5" y="5" width="16" height="16" rx="3" />
+              <rect x="27" y="5" width="16" height="16" rx="3" />
+              <rect x="5" y="27" width="16" height="16" rx="3" />
+              <rect x="27" y="27" width="16" height="16" rx="3" /></svg></span
+          ><span class="category-body">جميع المنتجات <span>←</span></span>
+        </button>
+        <button
+          type="button"
+          class="category-card"
+          *ngFor="let category of categories; trackBy: trackById"
+          [class.selected]="isSelected(category.id)"
+          [attr.aria-pressed]="isSelected(category.id)"
+          (click)="selectCategory(category.id, true)"
+        >
+          <span class="category-image"
+            ><img
+              *ngIf="category.image_url"
+              [src]="category.image_url"
+              [alt]="category.name"
+              loading="lazy"
+            /><span *ngIf="!category.image_url">{{
+              category.icon || "⌂"
+            }}</span></span
+          ><span class="category-body">{{ category.name }} <span>←</span></span>
+        </button>
+      </div>
+      <p *ngIf="categoriesError" class="message">{{ categoriesError }}</p>
+    </section>
+    <section class="picker-section" *ngIf="!loading && products.length">
+      <div>
+        <span class="kicker">YOUR STYLE / 02</span>
+        <h2>اختيارات على ذوقك</h2>
+        <p>حددي ميزانيتك ونوع المنتجات المفضلة.</p>
+      </div>
+      <div class="picker-controls">
+        <div class="chips">
+          <button
+            *ngFor="let f of filters"
+            type="button"
+            [class.active]="filter === f.value"
+            (click)="setFilter(f.value)"
+          >
+            {{ f.label }}
+          </button>
+        </div>
+        <label for="budget"
+          >الميزانية حتى <b>{{ currentBudget }} د.أ</b></label
+        ><input
+          id="budget"
+          type="range"
+          min="0"
+          [max]="maxPrice"
+          [value]="currentBudget"
+          (input)="onBudget($event)"
+        />
+        <div class="picker-bottom">
+          <button type="button" (click)="resetPicker()">إعادة الضبط</button
+          ><a href="#products" (click)="applyPicker()"
+            >عرض {{ picks.length }} منتج ←</a
+          >
+        </div>
+      </div>
+    </section>
+    <section class="products-section" id="products">
+      <div class="section-heading">
+        <div>
+          <span class="kicker">THE COLLECTION / 03</span>
+          <h2>{{ selectedCategoryName }}</h2>
+          <p>{{ filteredProducts.length }} منتج</p>
+        </div>
+        <button class="link-button" type="button" (click)="loadProducts()">
+          ↻ تحديث
+        </button>
+      </div>
+      <div class="catalog-toolbar">
+        <button type="button" (click)="clearFilters()">جميع المنتجات</button
+        ><label
+          >الترتيب
+          <select [value]="sort" (change)="onSort($event)">
+            <option value="new">الأحدث</option>
+            <option value="low">السعر: الأقل أولًا</option>
+            <option value="high">السعر: الأعلى أولًا</option>
+          </select></label
+        >
+      </div>
+      <div class="message" *ngIf="loading">جارٍ تحميل المنتجات...</div>
+      <div class="message" *ngIf="!loading && errorMessage">
+        {{ errorMessage }}
+        <button (click)="loadProducts()">إعادة المحاولة</button>
+      </div>
+      <div
+        class="message"
+        *ngIf="!loading && !errorMessage && !filteredProducts.length"
+      >
+        لا توجد منتجات مطابقة.
+        <button (click)="clearFilters()">عرض الكل</button>
+      </div>
+      <div class="products-grid" *ngIf="!loading && !errorMessage">
+        <article
+          class="product-card"
+          *ngFor="let product of filteredProducts; trackBy: trackById"
+          (click)="openProductDetails(product)"
+        >
+          <div class="product-image">
+            <img
+              *ngIf="getImage(product)"
+              [src]="getImage(product)"
+              [alt]="product.name"
+              loading="lazy"
+            /><span *ngIf="!getImage(product)" class="placeholder-image"
+              >آ</span
+            >
+            <div class="badges">
+              <span *ngIf="product.is_featured">مختاراتنا</span
+              ><span class="discount" *ngIf="discount(product) > 0"
+                >-{{ discount(product) }}%</span
+              >
+            </div>
+            <button
+              class="image-arrow right"
+              *ngIf="getImages(product).length > 1"
+              type="button"
+              aria-label="الصورة السابقة"
+              (click)="$event.stopPropagation(); changeImage(product, -1)"
+            >
+              ›
+            </button>
+
+            <button
+              class="image-arrow left"
+              *ngIf="getImages(product).length > 1"
+              type="button"
+              aria-label="الصورة التالية"
+              (click)="$event.stopPropagation(); changeImage(product, 1)"
+            >
+              ‹
+            </button>
+            <div class="image-dots" *ngIf="getImages(product).length > 1">
+              <button
+                *ngFor="let url of getImages(product); let i = index"
+                type="button"
+                [class.active]="(imageIndexes[product.id] || 0) === i"
+                [attr.aria-label]="'الصورة ' + (i + 1)"
+                (click)="$event.stopPropagation(); imageIndexes[product.id] = i"
+              ></button>
+            </div>
+            <span class="image-counter" *ngIf="getImages(product).length > 1"
+              >{{ (imageIndexes[product.id] || 0) + 1 }}/{{
+                getImages(product).length
+              }}</span
+            >
+          </div>
+          <div class="product-info">
+            <small>{{ product.category_name || "آدم هوم" }}</small>
+            <h3>{{ product.name }}</h3>
+            <p *ngIf="product.description">{{ product.description }}</p>
+            <div class="price-row">
+              <strong>{{ product.price }} <small>د.أ</small></strong
+              ><del *ngIf="discount(product) > 0"
+                >{{ product.old_price }} د.أ</del
+              >
+            </div>
+            <button
+              type="button"
+              class="view-details"
+              (click)="$event.stopPropagation(); openProductDetails(product)"
+            >
+              عرض التفاصيل
+              <span>←</span>
+            </button>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+  <!-- Product Details Modal -->
+
+  <div
+    class="product-modal-overlay"
+    *ngIf="selectedProduct"
+    (click)="closeProductDetails()"
+    (keydown.escape)="closeProductDetails()"
+  >
+    <section
+      class="product-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="modal-product-title"
+      (click)="$event.stopPropagation()"
+    >
+      <!-- زر الإغلاق -->
+
+      <button
+        type="button"
+        class="modal-close"
+        aria-label="إغلاق تفاصيل المنتج"
+        (click)="closeProductDetails()"
+      >
+        ×
+      </button>
+
+      <div class="modal-layout">
+        <!-- معرض الصور -->
+
+        <div class="modal-gallery">
+          <div class="modal-main-image">
+            <img
+              *ngIf="modalImage"
+              [src]="modalImage"
+              [alt]="selectedProduct.name"
+            />
+
+            <span *ngIf="!modalImage" class="modal-placeholder"> آ </span>
+
+            <button
+              *ngIf="modalImages.length > 1"
+              type="button"
+              class="modal-arrow right"
+              aria-label="الصورة السابقة"
+              (click)="changeModalImage(-1)"
+            >
+              ›
+            </button>
+
+            <button
+              *ngIf="modalImages.length > 1"
+              type="button"
+              class="modal-arrow left"
+              aria-label="الصورة التالية"
+              (click)="changeModalImage(1)"
+            >
+              ‹
+            </button>
+
+            <span class="modal-image-count" *ngIf="modalImages.length > 1">
+              {{ modalImageIndex + 1 }} / {{ modalImages.length }}
+            </span>
+          </div>
+
+          <!-- الصور المصغرة -->
+
+          <div class="modal-thumbnails" *ngIf="modalImages.length > 1">
+            <button
+              type="button"
+              *ngFor="let image of modalImages; let i = index"
+              [class.active]="modalImageIndex === i"
+              [attr.aria-label]="'عرض الصورة ' + (i + 1)"
+              (click)="selectModalImage(i)"
+            >
+              <img [src]="image" [alt]="selectedProduct.name" />
+            </button>
+          </div>
+        </div>
+
+        <!-- معلومات المنتج -->
+
+        <div class="modal-information">
+          <span class="modal-brand"> ADAM HOME / THE COLLECTION </span>
+
+          <span class="modal-category">
+            {{ selectedProduct.category_name || "آدم هوم" }}
+          </span>
+
+          <h2 id="modal-product-title">
+            {{ selectedProduct.name }}
+          </h2>
+
+          <div class="modal-featured" *ngIf="selectedProduct.is_featured">
+            ✦ من مختارات آدم هوم
+          </div>
+
+          <div class="modal-price">
+            <strong>
+              {{ selectedProduct.price }}
+              <small>د.أ</small>
+            </strong>
+
+            <del *ngIf="discount(selectedProduct) > 0">
+              {{ selectedProduct.old_price }} د.أ
+            </del>
+
+            <span class="modal-discount" *ngIf="discount(selectedProduct) > 0">
+              خصم {{ discount(selectedProduct) }}%
+            </span>
+          </div>
+
+          <div class="modal-divider"></div>
+
+          <div class="modal-description">
+            <h3>عن المنتج</h3>
+
+            <p>
+              {{
+                selectedProduct.description ||
+                  "لا يوجد وصف إضافي لهذا المنتج حاليًا."
+              }}
+            </p>
+          </div>
+
+          <div class="modal-specifications">
+            <h3>معلومات المنتج</h3>
+
+            <div class="spec-row">
+              <span>القسم</span>
+              <strong>
+                {{ selectedProduct.category_name || "غير محدد" }}
+              </strong>
+            </div>
+
+            <div class="spec-row" *ngIf="selectedProduct.barcode">
+              <span>رمز المنتج</span>
+              <strong>{{ selectedProduct.barcode }}</strong>
+            </div>
+
+            <div class="spec-row">
+              <span>الصور</span>
+              <strong>{{ modalImages.length }}</strong>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="continue-shopping"
+            (click)="closeProductDetails()"
+          >
+            متابعة التسوق
+            <span>←</span>
+          </button>
+
+          <div class="modal-signature">✦ تفاصيل صغيرة تصنع الفرق</div>
+        </div>
+      </div>
+    </section>
+  </div>
+  <footer>
+    <div class="footer-brand">آدم هوم <small>ADAM HOME</small></div>
+    <p>تفاصيل صغيرة تصنع الفرق.</p>
+    <nav>
+      <a href="#home">الرئيسية</a><a href="#categories">الأقسام</a
+      ><a href="#products">المنتجات</a>
+    </nav>
+    <small>© آدم هوم — جميع الحقوق محفوظة</small>
+  </footer>
+</div>

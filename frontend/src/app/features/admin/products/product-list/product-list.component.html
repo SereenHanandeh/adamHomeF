@@ -1,0 +1,532 @@
+<div class="products-page" dir="rtl">
+
+  <!-- Page Header -->
+
+  <header class="page-heading">
+
+    <div class="heading-text">
+
+      <div class="breadcrumb">
+        <a routerLink="/admin/dashboard">لوحة التحكم</a>
+        <span>/</span>
+        <span>المنتجات</span>
+      </div>
+
+      <span class="page-label">
+        ADAM HOME / PRODUCT MANAGEMENT
+      </span>
+
+      <h1>{{ pageTitle }}<em>.</em></h1>
+
+      <p>{{ pageDescription }}</p>
+
+    </div>
+
+    <div class="heading-actions">
+
+      <button
+        type="button"
+        class="refresh-button"
+        aria-label="تحديث المنتجات"
+        [disabled]="loading"
+        (click)="loadProducts()"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M20 11a8 8 0 1 0-2 6"/>
+          <path d="M20 4v7h-7"/>
+        </svg>
+      </button>
+
+      <a
+        routerLink="/admin/products/new"
+        class="add-button"
+      >
+        <svg viewBox="0 0 24 24">
+          <path d="M12 5v14M5 12h14"/>
+        </svg>
+
+        إضافة منتج جديد
+      </a>
+
+    </div>
+
+  </header>
+
+  <!-- Products Overview -->
+
+  <section class="collection-banner">
+
+    <div class="collection-content">
+
+      <span class="collection-label">
+        ✦ ADAM HOME COLLECTION
+      </span>
+
+      <h2>كل منتج يحكي حكاية.</h2>
+
+      <p>
+        نظّم منتجاتك وأدر تفاصيلها
+        لتقديم تجربة تسوق استثنائية.
+      </p>
+
+    </div>
+
+    <div
+      class="collection-count"
+      *ngIf="!loading && !errorMessage"
+    >
+
+      <div class="collection-icon">
+
+        <svg viewBox="0 0 24 24">
+          <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+          <path d="m3 8 9 5 9-5M12 13v8"/>
+          <path d="m7.5 5.5 9 5"/>
+        </svg>
+
+      </div>
+
+      <strong>{{ filteredProducts.length }}</strong>
+
+      <span>منتج ضمن العرض الحالي</span>
+
+    </div>
+
+    <div class="banner-circle circle-one"></div>
+    <div class="banner-circle circle-two"></div>
+
+  </section>
+
+  <!-- Toolbar -->
+
+  <section class="toolbar">
+
+    <div class="toolbar-heading">
+
+      <div>
+        <span class="section-kicker">CATALOG / 01</span>
+        <h2>مجموعة المنتجات</h2>
+      </div>
+
+      <span
+        class="results-count"
+        *ngIf="!loading && !errorMessage"
+      >
+        {{ filteredProducts.length }} منتج
+      </span>
+
+    </div>
+
+    <nav
+      class="product-filters"
+      aria-label="تصفية المنتجات"
+    >
+
+      <a
+        routerLink="/admin/products"
+        [queryParams]="{}"
+        [class.active-filter]="filter === 'all'"
+        [attr.aria-current]="filter === 'all' ? 'page' : null"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <rect x="3" y="3" width="7" height="7" rx="2"/>
+          <rect x="14" y="3" width="7" height="7" rx="2"/>
+          <rect x="3" y="14" width="7" height="7" rx="2"/>
+          <rect x="14" y="14" width="7" height="7" rx="2"/>
+        </svg>
+
+        جميع المنتجات
+
+      </a>
+
+      <a
+        routerLink="/admin/products"
+        [queryParams]="{ filter: 'featured' }"
+        [class.active-filter]="filter === 'featured'"
+        [attr.aria-current]="filter === 'featured' ? 'page' : null"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="m12 3 2.8 5.7 6.2.9-4.5 4.4
+          1.1 6.2-5.6-3-5.6 3 1.1-6.2L3
+          9.6l6.2-.9z"/>
+        </svg>
+
+        المنتجات المميزة
+
+      </a>
+
+      <a
+        routerLink="/admin/products"
+        [queryParams]="{ filter: 'inactive' }"
+        [class.active-filter]="filter === 'inactive'"
+        [attr.aria-current]="filter === 'inactive' ? 'page' : null"
+      >
+
+        <svg viewBox="0 0 24 24">
+          <path d="M3 3l18 18"/>
+          <path d="M10 5c7-1 12 7 12 7a18 18 0 0 1-3 4"/>
+          <path d="M6 6a18 18 0 0 0-4 6s4 7 10 7a10 10 0 0 0 5-1"/>
+        </svg>
+
+        المنتجات المخفية
+
+      </a>
+
+    </nav>
+
+  </section>
+
+  <!-- Loading Skeleton -->
+
+  <div
+    *ngIf="loading"
+    class="skeleton-grid"
+    role="status"
+    aria-label="جارٍ تحميل المنتجات"
+  >
+
+    <div
+      class="skeleton-card"
+      *ngFor="let item of [1, 2, 3, 4, 5, 6]"
+    >
+
+      <div class="skeleton-image shimmer"></div>
+
+      <div class="skeleton-content">
+        <div class="skeleton-line short shimmer"></div>
+        <div class="skeleton-line shimmer"></div>
+        <div class="skeleton-line medium shimmer"></div>
+        <div class="skeleton-button shimmer"></div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Error State -->
+
+  <div
+    *ngIf="!loading && errorMessage"
+    class="status-message error"
+    role="alert"
+  >
+
+    <div class="error-icon">
+
+      <svg viewBox="0 0 24 24">
+        <circle cx="12" cy="12" r="9"/>
+        <path d="M12 7v6M12 17h.01"/>
+      </svg>
+
+    </div>
+
+    <h2>تعذر تحميل المنتجات</h2>
+
+    <p>{{ errorMessage }}</p>
+
+    <button type="button" (click)="loadProducts()">
+      إعادة المحاولة
+    </button>
+
+  </div>
+
+  <!-- Empty State -->
+
+  <div
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      filteredProducts.length === 0
+    "
+    class="empty-state"
+  >
+
+    <div class="empty-icon">
+
+      <svg viewBox="0 0 24 24">
+        <path d="m12 3 9 5v8l-9 5-9-5V8z"/>
+        <path d="m3 8 9 5 9-5M12 13v8"/>
+      </svg>
+
+    </div>
+
+    <span class="section-kicker">
+      ADAM HOME COLLECTION
+    </span>
+
+    <h2>
+      {{
+        filter === 'featured'
+          ? 'لا توجد منتجات مميزة'
+          : filter === 'inactive'
+            ? 'لا توجد منتجات مخفية'
+            : 'لا توجد منتجات حتى الآن'
+      }}
+    </h2>
+
+    <p>
+      {{
+        filter === 'featured'
+          ? 'يمكنك تحديد المنتجات المميزة من صفحة تعديل المنتج.'
+          : filter === 'inactive'
+            ? 'ستظهر هنا المنتجات التي تم إخفاؤها من المتجر.'
+            : 'ابدئي بإضافة أول منتج إلى متجر آدم هوم.'
+      }}
+    </p>
+
+    <a
+      *ngIf="filter === 'all'"
+      routerLink="/admin/products/new"
+      class="add-button"
+    >
+      ＋ إضافة أول منتج
+    </a>
+
+    <a
+      *ngIf="filter !== 'all'"
+      routerLink="/admin/products"
+      class="add-button"
+    >
+      عرض جميع المنتجات
+    </a>
+
+  </div>
+
+  <!-- Product Cards -->
+
+  <section
+    class="products-grid"
+    *ngIf="
+      !loading &&
+      !errorMessage &&
+      filteredProducts.length > 0
+    "
+  >
+
+    <article
+      class="product-card"
+      *ngFor="
+        let product of filteredProducts;
+        trackBy: trackById
+      "
+      [class.hidden-product]="product.is_active === false"
+    >
+
+      <!-- Product Gallery -->
+
+      <div class="product-image">
+
+        <img
+          class="main-product-image"
+          *ngIf="getProductImage(product) as imageUrl"
+          [src]="imageUrl"
+          [alt]="product.name"
+          loading="lazy"
+        />
+
+        <div
+          class="image-placeholder"
+          *ngIf="!getProductImage(product)"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8" cy="8" r="2"/>
+            <path d="m3 17 5-5 4 4 4-6 5 7"/>
+          </svg>
+
+          <small>لا توجد صورة</small>
+
+        </div>
+
+        <!-- Status -->
+
+        <div class="product-badges">
+
+          <span
+            class="status-badge"
+            [class.inactive]="product.is_active === false"
+          >
+
+            <i></i>
+
+            {{
+              product.is_active === false
+                ? 'مخفي'
+                : 'نشط'
+            }}
+
+          </span>
+
+          <span
+            class="featured-badge"
+            *ngIf="product.is_featured"
+          >
+            ★ مميز
+          </span>
+
+        </div>
+
+        <!-- Gallery Arrows -->
+
+        <button
+          *ngIf="(productImages[product.id]?.length || 0) > 1"
+          type="button"
+          class="image-arrow image-arrow-right"
+          aria-label="الصورة السابقة"
+          (click)="previousImage(product.id)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="m9 6 6 6-6 6"/>
+          </svg>
+        </button>
+
+        <button
+          *ngIf="(productImages[product.id]?.length || 0) > 1"
+          type="button"
+          class="image-arrow image-arrow-left"
+          aria-label="الصورة التالية"
+          (click)="nextImage(product.id)"
+        >
+          <svg viewBox="0 0 24 24">
+            <path d="m15 6-6 6 6 6"/>
+          </svg>
+        </button>
+
+        <!-- Image Counter -->
+
+        <span
+          *ngIf="(productImages[product.id]?.length || 0) > 1"
+          class="image-counter"
+        >
+
+          <svg viewBox="0 0 24 24">
+            <rect x="3" y="3" width="18" height="18" rx="3"/>
+            <circle cx="8" cy="8" r="2"/>
+            <path d="m3 17 5-5 4 4 4-6 5 7"/>
+          </svg>
+
+          {{ (currentImageIndex[product.id] || 0) + 1 }}
+          /
+          {{ productImages[product.id].length }}
+
+        </span>
+
+      </div>
+
+      <!-- Product Information -->
+
+      <div class="product-content">
+
+        <div class="product-meta">
+
+          <span class="product-category">
+
+            <svg viewBox="0 0 24 24">
+              <path d="M3 7h7l2 2h9v11H3z"/>
+            </svg>
+
+            {{ product.category_name || 'بدون تصنيف' }}
+
+          </span>
+
+          <span class="product-id">
+            #{{ product.id }}
+          </span>
+
+        </div>
+
+        <h2
+          class="product-name"
+          [title]="product.name"
+        >
+          {{ product.name }}
+        </h2>
+
+        <div class="price-section">
+
+          <div>
+
+            <span class="price-label">
+              سعر المنتج
+            </span>
+
+            <div class="product-price">
+
+              <strong>
+                {{ product.price | number:'1.2-2' }}
+              </strong>
+
+              <span>د.أ</span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- Product Actions -->
+
+        <div class="product-actions">
+
+          <a
+            class="edit-button"
+            [routerLink]="['/admin/products/edit', product.id]"
+          >
+
+            <svg viewBox="0 0 24 24">
+              <path d="m14 5 5 5"/>
+              <path d="m4 20 4-1 12-12-4-4L4 15z"/>
+            </svg>
+
+            تعديل
+
+          </a>
+
+          <button
+            type="button"
+            class="delete-button"
+            [disabled]="deletingProductId === product.id"
+            (click)="deleteProduct(product)"
+          >
+
+            <svg viewBox="0 0 24 24">
+              <path d="M3 6h18M9 6V3h6v3"/>
+              <path d="m5 6 1 15h12l1-15"/>
+              <path d="M10 10v7M14 10v7"/>
+            </svg>
+
+            {{
+              deletingProductId === product.id
+                ? 'جارٍ الحذف...'
+                : 'حذف'
+            }}
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </article>
+
+  </section>
+
+  <!-- Footer -->
+
+  <footer class="products-footer">
+
+    <img src="images/logo.png" alt="آدم هوم">
+
+    <div>
+      <strong>ADAM HOME</strong>
+      <small>PRODUCT MANAGEMENT SYSTEM</small>
+    </div>
+
+    <span>تفاصيل صغيرة تصنع الفرق.</span>
+
+  </footer>
+
+</div> 
